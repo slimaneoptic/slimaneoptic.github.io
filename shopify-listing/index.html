@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Photo to Shopify listing: demo</title>
+<meta name="description" content="Demo on public toy photos: exact-photo white cut-out, listing draft, duplicate check and a Shopify dry-run payload.">
+<style>
+:root { --ink:#14202B; --paper:#F6F8FA; --card:#fff; --slate:#5B6B7A; --rule:#D5DBE1; --blue:#2A78D6; --warn:#FFF4E0; --warnink:#7A4A00; }
+* { box-sizing:border-box; }
+html,body { margin:0; background:var(--paper); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.55; }
+.bar { height:3.25rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0 1.25rem; border-bottom:1px solid var(--rule); }
+.bar a { color:var(--ink); text-decoration:none; font-weight:700; }
+.bar span { color:var(--slate); font-size:.95rem; }
+.bar a,.bar span { white-space:nowrap; }
+@media (max-width:560px){ .bar span{display:none;} }
+main { max-width:1040px; margin:0 auto; padding:1.25rem 1rem 3rem; }
+h1 { font-size:clamp(1.4rem,4.5vw,2rem); line-height:1.25; margin:.2rem 0 .4rem; }
+h2 { font-size:1.2rem; margin:.2rem 0 .5rem; } h3 { font-size:1rem; margin:1rem 0 .3rem; }
+main > h2 { margin-top:2rem; }
+.lead { color:var(--slate); margin:0 0 1rem; max-width:70ch; }
+.banner { background:var(--warn); color:var(--warnink); border:1px solid #E8C98A; border-radius:8px; padding:.55rem .8rem; font-weight:600; margin:0 0 1rem; }
+.card { background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:1rem; margin:1rem 0; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
+@media (max-width:560px){ .pair{grid-template-columns:1fr;} }
+figure { margin:0; } figure img { width:100%; height:auto; display:block; border:1px solid var(--rule); border-radius:8px; background:#fff; }
+figcaption { font-size:.82rem; color:var(--slate); margin-top:.25rem; }
+.stat { color:var(--slate); font-size:.92rem; margin:.5rem 0; overflow-wrap:anywhere; }
+.pill { display:inline-block; font-size:.78rem; font-weight:700; padding:.1rem .55rem; border-radius:999px; background:#E4EEFB; color:#1D4F96; vertical-align:middle; }
+.ld { display:grid; grid-template-columns:8.5rem minmax(0,1fr); gap:.35rem .8rem; margin:.3rem 0; font-size:.93rem; }
+.ld dt { color:var(--slate); } .ld dd { margin:0; overflow-wrap:anywhere; } .ld ul { margin:0; padding-left:1.1rem; }
+@media (max-width:560px){ .ld{grid-template-columns:1fr;gap:0;} .ld dd{margin-bottom:.45rem;} }
+.weak { background:#FFF9ED; border:1px solid #E8C98A; border-radius:8px; padding:.5rem .75rem; margin:.7rem 0; font-size:.92rem; }
+.weak .pair { grid-template-columns:minmax(0,260px); margin-top:.5rem; }
+details { margin:.7rem 0 0; } summary { cursor:pointer; font-weight:600; }
+summary:focus-visible,a:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+pre { background:#0F1A24; color:#DCE8F2; padding:.8rem; border-radius:8px; overflow:auto; font-size:.8rem; max-width:100%; }
+ul.plain { padding-left:1.1rem; } ul.plain li { margin:.3rem 0; }
+table { border-collapse:collapse; width:100%; font-size:.92rem; } td,th { border-bottom:1px solid var(--rule); padding:.35rem .4rem; text-align:left; }
+.tw { overflow-x:auto; }
+a { color:#1D5FB0; overflow-wrap:anywhere; }
+</style>
+<script defer src="/hit.js"></script>
+</head>
+<body>
+<header class="bar"><a href="/">S'limane Chanchoul</a><span>Demo: photo to Shopify listing</span></header>
+<main>
+<div class="banner">Demo on public Wikimedia Commons toy photos, not your store's photos. Listing text written by Claude. Shopify step is a dry run.</div>
+<h1>Photo to Shopify listing: exact-photo cut-out + listing draft (demo)</h1>
+<p class="lead">Four toy photos go in. For each one: a pure white 2048 x 2048 cut-out made from the original pixels, a listing draft, a duplicate check, and the Shopify product payload the app would send after the employee approves it.</p>
+
+<h2>Store instructions used for the drafts</h2>
+<div class="card"><p style="margin:0">Title format: Brand - Product - Detail. Description: 2-3 plain sentences, no hype words. Features: 3-5 bullets taken only from what is visible on the photo or packaging. Tags: lower case, 4-8. SEO title max 60 characters, SEO description max 155 characters. If the product or a model number is not certain, write &#x27;needs employee check&#x27; and do not guess.</p></div>
+
+<h2>How it keeps the exact photo</h2>
+<ul class="plain">
+<li><b>Mask only.</b> The model (BiRefNet, run through rembg on CPU) outputs a black and white mask and nothing else.</li>
+<li><b>Original pixels.</b> Each output pixel is the original photo pixel where the mask says product, and pure white (255,255,255) elsewhere.</li>
+<li><b>No generated pixels.</b> No fill, no inpainting, no AI upscaling. The product is only cropped, centered with 5% padding and resized with ordinary resampling.</li>
+<li><b>Employee review.</b> Anything unsure is flagged "needs employee check" in the draft, and the employee can retake or recrop before anything is created.</li>
+</ul>
+
+<section class="card prod" id="typewriter">
+<h2>Toy typewriter in its box</h2>
+<div class="pair"><figure><img src="img/typewriter_original.jpg" alt="Original photo: Toy typewriter in its box" loading="lazy"><figcaption>Original photo</figcaption></figure>
+<figure class="w"><img src="img/typewriter_cutout.jpg" alt="White cut-out: Toy typewriter in its box" loading="lazy"><figcaption>2048 x 2048 white cut-out (shown scaled down)</figcaption></figure></div>
+<p class="stat">Cut-out run: 4.97 s mask time on CPU. Output file 2048 x 2048, 3841 KB PNG. Barcode: no barcode visible.</p>
+<div class="weak"><b>Note.</b> The box edge in the original shades into a dark side face; the mask keeps the box and drops the table, so a thin dark edge remains. That is the real box, not an artifact.</div>
+<h3>Listing draft <span class="pill">written by Claude</span></h3>
+<dl class="ld"><dt>Title</dt><dd>Mettoy - Minor Toy Typewriter - Vintage Original Box</dd>
+<dt>Description</dt><dd>A vintage tin toy typewriter made by Mettoy, shown here with its original cardboard box. The box says it prints capitals and figures in red or blue. The box shows wear and creasing, so condition should be described honestly on the listing.</dd>
+<dt>Features</dt><dd><ul><li>Brand on box: Mettoy</li><li>Model name on box: Minor Typewriter</li><li>Prints capitals and figures in red or blue (per box text)</li><li>Original illustrated cardboard box included in photo</li><li>Box shows creases, tears and pencil marks</li></ul></dd>
+<dt>Tags</dt><dd>mettoy, toy typewriter, vintage toys, tin toy, collectible, original box</dd>
+<dt>Category</dt><dd>Toys &amp; Games &gt; Vintage &amp; Collectible Toys</dd>
+<dt>SEO title</dt><dd>Mettoy Minor Toy Typewriter, Vintage with Original Box</dd>
+<dt>SEO description</dt><dd>Vintage Mettoy Minor tin toy typewriter that prints capitals and figures in red or blue. Original illustrated box shown.</dd>
+<dt>Identified from</dt><dd>Box text &#x27;METTOY&#x27; logo, &#x27;Minor TYPEWRITER&#x27;, &#x27;Prints capitals and figures in red or blue&#x27;. Only the box is photographed, so whether the typewriter itself is inside and its condition need employee check. Year of manufacture not on photo: needs employee check.</dd>
+<dt>Confidence</dt><dd>High for brand and model name; unknown for contents and year</dd></dl>
+<h3>Duplicate check</h3>
+<p class="stat">Perceptual hash distance (0 to 64, lower is more alike) against the other cut-outs: Loose die-cast car: 24; Opened LEGO set on a carpet: 28; Blister card, back side: 24.<br><b>No duplicate: every other distance is above 8.</b></p>
+<details><summary>Shopify productCreate payload (dry run, not sent)</summary>
+<pre>{
+ &quot;query&quot;: &quot;mutation productCreate($input: ProductInput!, $media: [CreateMediaInput!]) { productCreate(input: $input, media: $media) { product { id } userErrors { field message } } }&quot;,
+ &quot;variables&quot;: {
+  &quot;input&quot;: {
+   &quot;title&quot;: &quot;Mettoy - Minor Toy Typewriter - Vintage Original Box&quot;,
+   &quot;descriptionHtml&quot;: &quot;&lt;p&gt;A vintage tin toy typewriter made by Mettoy, shown here with its original cardboard box. The box says it prints capitals and figures in red or blue. The box shows wear and creasing, so condition should be described honestly on the listing.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Brand on box: Mettoy&lt;/li&gt;&lt;li&gt;Model name on box: Minor Typewriter&lt;/li&gt;&lt;li&gt;Prints capitals and figures in red or blue (per box text)&lt;/li&gt;&lt;li&gt;Original illustrated cardboard box included in photo&lt;/li&gt;&lt;li&gt;Box shows creases, tears and pencil marks&lt;/li&gt;&lt;/ul&gt;&quot;,
+   &quot;productType&quot;: &quot;Toys &amp; Games &gt; Vintage &amp; Collectible Toys&quot;,
+   &quot;tags&quot;: [
+    &quot;mettoy&quot;,
+    &quot;toy typewriter&quot;,
+    &quot;vintage toys&quot;,
+    &quot;tin toy&quot;,
+    &quot;collectible&quot;,
+    &quot;original box&quot;
+   ],
+   &quot;seo&quot;: {
+    &quot;title&quot;: &quot;Mettoy Minor Toy Typewriter, Vintage with Original Box&quot;,
+    &quot;description&quot;: &quot;Vintage Mettoy Minor tin toy typewriter that prints capitals and figures in red or blue. Original illustrated box shown.&quot;
+   },
+   &quot;status&quot;: &quot;DRAFT&quot;,
+   &quot;variants&quot;: [
+    {
+     &quot;sku&quot;: &quot;TOY-0001&quot;,
+     &quot;price&quot;: &quot;0.00&quot;,
+     &quot;inventoryQuantities&quot;: [
+      {
+       &quot;availableQuantity&quot;: 3,
+       &quot;locationId&quot;: &quot;gid://shopify/Location/SAMPLE&quot;
+      }
+     ]
+    }
+   ]
+  },
+  &quot;media&quot;: [
+   {
+    &quot;originalSource&quot;: &quot;https://SAMPLE-STAGING-URL/typewriter_2048.jpg&quot;,
+    &quot;mediaContentType&quot;: &quot;IMAGE&quot;,
+    &quot;alt&quot;: &quot;Mettoy - Minor Toy Typewriter - Vintage Original Box&quot;
+   }
+  ]
+ },
+ &quot;_note&quot;: &quot;SAMPLE values for sku, price, quantity, location and image URL: entered by the employee in the real app. DRY RUN: never sent.&quot;
+}</pre></details>
+</section>
+<section class="card prod" id="camaro">
+<h2>Loose die-cast car</h2>
+<div class="pair"><figure><img src="img/camaro_original.jpg" alt="Original photo: Loose die-cast car" loading="lazy"><figcaption>Original photo</figcaption></figure>
+<figure class="w"><img src="img/camaro_cutout.jpg" alt="White cut-out: Loose die-cast car" loading="lazy"><figcaption>2048 x 2048 white cut-out (shown scaled down)</figcaption></figure></div>
+<p class="stat">Cut-out run: 4.65 s mask time on CPU. Output file 2048 x 2048, 1576 KB PNG. Barcode: no barcode visible.</p>
+
+<h3>Listing draft <span class="pill">written by Claude</span></h3>
+<dl class="ld"><dt>Title</dt><dd>Hot Wheels - Chevrolet Camaro Style Die-Cast Car - Dark Red</dd>
+<dt>Description</dt><dd>A loose 1:64-scale style die-cast toy car in dark metallic red with a black hood and white stripes, black wheels with silver spokes. It looks like a Chevrolet Camaro from the late 2000s to 2010s body style. No packaging, base or markings are visible, so the exact release needs checking.</dd>
+<dt>Features</dt><dd><ul><li>Dark metallic red body with black hood and white stripes</li><li>Black and silver multi-spoke wheels</li><li>Loose car, no packaging in photo</li><li>Body style resembles a modern Chevrolet Camaro</li></ul></dd>
+<dt>Tags</dt><dd>hot wheels, die-cast, toy car, camaro, loose, collectible</dd>
+<dt>Category</dt><dd>Toys &amp; Games &gt; Die-Cast Vehicles</dd>
+<dt>SEO title</dt><dd>Hot Wheels Chevrolet Camaro Die-Cast Car, Dark Red</dd>
+<dt>SEO description</dt><dd>Loose die-cast toy Camaro in dark metallic red with black hood and white stripes. Exact release to be confirmed.</dd>
+<dt>Identified from</dt><dd>Car shape only (no packaging, no readable base or logo). The Hot Wheels brand and the model year or series are NOT visible on the photo: needs employee check (look at the base of the car).</dd>
+<dt>Confidence</dt><dd>Medium for &#x27;Camaro-style car&#x27;; brand, year and series unconfirmed</dd></dl>
+<h3>Duplicate check</h3>
+<p class="stat">Perceptual hash distance (0 to 64, lower is more alike) against the other cut-outs: Toy typewriter in its box: 24; Opened LEGO set on a carpet: 30; Blister card, back side: 26; simulated re-upload of the car: 0.<br><b>POSSIBLE DUPLICATE of the simulated re-upload (distance 0 of 64). Employee decides: merge or keep separate.</b></p>
+<details><summary>Shopify productCreate payload (dry run, not sent)</summary>
+<pre>{
+ &quot;query&quot;: &quot;mutation productCreate($input: ProductInput!, $media: [CreateMediaInput!]) { productCreate(input: $input, media: $media) { product { id } userErrors { field message } } }&quot;,
+ &quot;variables&quot;: {
+  &quot;input&quot;: {
+   &quot;title&quot;: &quot;Hot Wheels - Chevrolet Camaro Style Die-Cast Car - Dark Red&quot;,
+   &quot;descriptionHtml&quot;: &quot;&lt;p&gt;A loose 1:64-scale style die-cast toy car in dark metallic red with a black hood and white stripes, black wheels with silver spokes. It looks like a Chevrolet Camaro from the late 2000s to 2010s body style. No packaging, base or markings are visible, so the exact release needs checking.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Dark metallic red body with black hood and white stripes&lt;/li&gt;&lt;li&gt;Black and silver multi-spoke wheels&lt;/li&gt;&lt;li&gt;Loose car, no packaging in photo&lt;/li&gt;&lt;li&gt;Body style resembles a modern Chevrolet Camaro&lt;/li&gt;&lt;/ul&gt;&quot;,
+   &quot;productType&quot;: &quot;Toys &amp; Games &gt; Die-Cast Vehicles&quot;,
+   &quot;tags&quot;: [
+    &quot;hot wheels&quot;,
+    &quot;die-cast&quot;,
+    &quot;toy car&quot;,
+    &quot;camaro&quot;,
+    &quot;loose&quot;,
+    &quot;collectible&quot;
+   ],
+   &quot;seo&quot;: {
+    &quot;title&quot;: &quot;Hot Wheels Chevrolet Camaro Die-Cast Car, Dark Red&quot;,
+    &quot;description&quot;: &quot;Loose die-cast toy Camaro in dark metallic red with black hood and white stripes. Exact release to be confirmed.&quot;
+   },
+   &quot;status&quot;: &quot;DRAFT&quot;,
+   &quot;variants&quot;: [
+    {
+     &quot;sku&quot;: &quot;TOY-0002&quot;,
+     &quot;price&quot;: &quot;0.00&quot;,
+     &quot;inventoryQuantities&quot;: [
+      {
+       &quot;availableQuantity&quot;: 5,
+       &quot;locationId&quot;: &quot;gid://shopify/Location/SAMPLE&quot;
+      }
+     ]
+    }
+   ]
+  },
+  &quot;media&quot;: [
+   {
+    &quot;originalSource&quot;: &quot;https://SAMPLE-STAGING-URL/camaro_2048.jpg&quot;,
+    &quot;mediaContentType&quot;: &quot;IMAGE&quot;,
+    &quot;alt&quot;: &quot;Hot Wheels - Chevrolet Camaro Style Die-Cast Car - Dark Red&quot;
+   }
+  ]
+ },
+ &quot;_note&quot;: &quot;SAMPLE values for sku, price, quantity, location and image URL: entered by the employee in the real app. DRY RUN: never sent.&quot;
+}</pre></details>
+</section>
+<section class="card prod" id="lego">
+<h2>Opened LEGO set on a carpet</h2>
+<div class="pair"><figure><img src="img/lego_original.jpg" alt="Original photo: Opened LEGO set on a carpet" loading="lazy"><figcaption>Original photo</figcaption></figure>
+<figure class="w"><img src="img/lego_cutout.jpg" alt="White cut-out: Opened LEGO set on a carpet" loading="lazy"><figcaption>2048 x 2048 white cut-out (shown scaled down)</figcaption></figure></div>
+<p class="stat">Cut-out run: 4.9 s mask time on CPU. Output file 2048 x 2048, 1510 KB PNG. Barcode: no barcode visible.</p>
+<div class="weak"><b>Weak spot.</b> This photo has three objects on a carpet (box, instruction sheet, loose pieces). The mask keeps all three, so this needs a crop or a retake by the employee, not a smarter model. The carpet is removed cleanly.</div>
+<h3>Listing draft <span class="pill">written by Claude</span></h3>
+<dl class="ld"><dt>Title</dt><dd>LEGO - Legoland Space System Shuttle Craft 6842 - Opened Set</dd>
+<dt>Description</dt><dd>A vintage LEGO Space System set, Shuttle Craft, number 6842 on the box, shown opened with its instruction sheet and loose pieces. The box says ages 6-12. Completeness of the pieces needs to be checked by an employee before listing as complete.</dd>
+<dt>Features</dt><dd><ul><li>Set number on box and instructions: 6842</li><li>Name on box: Shuttle Craft, Legoland Space System</li><li>Ages 6-12 printed on box</li><li>Box, instruction sheet and loose pieces with red astronaut shown</li><li>Opened set: piece count not verified</li></ul></dd>
+<dt>Tags</dt><dd>lego, vintage lego, space system, 6842, shuttle craft, opened set</dd>
+<dt>Category</dt><dd>Toys &amp; Games &gt; Building Toys</dd>
+<dt>SEO title</dt><dd>LEGO Space 6842 Shuttle Craft, Vintage Opened Set</dd>
+<dt>SEO description</dt><dd>Vintage LEGO Legoland Space System 6842 Shuttle Craft with box and instructions. Opened set, pieces not verified.</dd>
+<dt>Identified from</dt><dd>Printed &#x27;LEGOLAND&#x27;, &#x27;Shuttle Craft&#x27;, &#x27;Ages 6-12&#x27;, red LEGO logo and &#x27;6842&#x27; on box and instruction sheet. Completeness and which pieces are original: needs employee check.</dd>
+<dt>Confidence</dt><dd>High for set name and number; unknown for completeness</dd></dl>
+<h3>Duplicate check</h3>
+<p class="stat">Perceptual hash distance (0 to 64, lower is more alike) against the other cut-outs: Toy typewriter in its box: 28; Loose die-cast car: 30; Blister card, back side: 32.<br><b>No duplicate: every other distance is above 8.</b></p>
+<details><summary>Shopify productCreate payload (dry run, not sent)</summary>
+<pre>{
+ &quot;query&quot;: &quot;mutation productCreate($input: ProductInput!, $media: [CreateMediaInput!]) { productCreate(input: $input, media: $media) { product { id } userErrors { field message } } }&quot;,
+ &quot;variables&quot;: {
+  &quot;input&quot;: {
+   &quot;title&quot;: &quot;LEGO - Legoland Space System Shuttle Craft 6842 - Opened Set&quot;,
+   &quot;descriptionHtml&quot;: &quot;&lt;p&gt;A vintage LEGO Space System set, Shuttle Craft, number 6842 on the box, shown opened with its instruction sheet and loose pieces. The box says ages 6-12. Completeness of the pieces needs to be checked by an employee before listing as complete.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Set number on box and instructions: 6842&lt;/li&gt;&lt;li&gt;Name on box: Shuttle Craft, Legoland Space System&lt;/li&gt;&lt;li&gt;Ages 6-12 printed on box&lt;/li&gt;&lt;li&gt;Box, instruction sheet and loose pieces with red astronaut shown&lt;/li&gt;&lt;li&gt;Opened set: piece count not verified&lt;/li&gt;&lt;/ul&gt;&quot;,
+   &quot;productType&quot;: &quot;Toys &amp; Games &gt; Building Toys&quot;,
+   &quot;tags&quot;: [
+    &quot;lego&quot;,
+    &quot;vintage lego&quot;,
+    &quot;space system&quot;,
+    &quot;6842&quot;,
+    &quot;shuttle craft&quot;,
+    &quot;opened set&quot;
+   ],
+   &quot;seo&quot;: {
+    &quot;title&quot;: &quot;LEGO Space 6842 Shuttle Craft, Vintage Opened Set&quot;,
+    &quot;description&quot;: &quot;Vintage LEGO Legoland Space System 6842 Shuttle Craft with box and instructions. Opened set, pieces not verified.&quot;
+   },
+   &quot;status&quot;: &quot;DRAFT&quot;,
+   &quot;variants&quot;: [
+    {
+     &quot;sku&quot;: &quot;TOY-0003&quot;,
+     &quot;price&quot;: &quot;0.00&quot;,
+     &quot;inventoryQuantities&quot;: [
+      {
+       &quot;availableQuantity&quot;: 1,
+       &quot;locationId&quot;: &quot;gid://shopify/Location/SAMPLE&quot;
+      }
+     ]
+    }
+   ]
+  },
+  &quot;media&quot;: [
+   {
+    &quot;originalSource&quot;: &quot;https://SAMPLE-STAGING-URL/lego_2048.jpg&quot;,
+    &quot;mediaContentType&quot;: &quot;IMAGE&quot;,
+    &quot;alt&quot;: &quot;LEGO - Legoland Space System Shuttle Craft 6842 - Opened Set&quot;
+   }
+  ]
+ },
+ &quot;_note&quot;: &quot;SAMPLE values for sku, price, quantity, location and image URL: entered by the employee in the real app. DRY RUN: never sent.&quot;
+}</pre></details>
+</section>
+<section class="card prod" id="cardback">
+<h2>Blister card, back side</h2>
+<div class="pair"><figure><img src="img/cardback_original.jpg" alt="Original photo: Blister card, back side" loading="lazy"><figcaption>Original photo</figcaption></figure>
+<figure class="w"><img src="img/cardback_cutout.jpg" alt="White cut-out: Blister card, back side" loading="lazy"><figcaption>2048 x 2048 white cut-out (shown scaled down)</figcaption></figure></div>
+<p class="stat">Cut-out run: 4.74 s mask time on CPU. Output file 2048 x 2048, 6137 KB PNG. Barcode: UPC_A 074299057854 (decoded with OpenCV).</p>
+<div class="weak"><b>Weak spot, shown on purpose.</b> On the first run the model dropped the text-dense middle of this card and cut holes in it (left). Running the same model on a smaller copy of the photo gave a whole mask, and filling enclosed holes in the mask did the rest (right, the final result above). The pixels are still the original ones. The employee review step exists for cases like this.<div class="pair"><figure><img src="img/cardback_default_fail.jpg" alt="First attempt: holes in the card" loading="lazy"><figcaption>First attempt (failed)</figcaption></figure></div></div>
+<h3>Listing draft <span class="pill">written by Claude</span></h3>
+<dl class="ld"><dt>Title</dt><dd>Hot Wheels - Then and Now 2018 - Card Back FKB19 Blue &#x27;55 Corvette</dd>
+<dt>Description</dt><dd>The back of a Hot Wheels blister card from the 2018 Then and Now series, card 192/365, code FKB19. The photo shows only the back of the card, so the car and the card front are not visible. The barcode on the card was read by the script.</dd>
+<dt>Features</dt><dd><ul><li>Series printed on card: Then and Now 2018, 192/365</li><li>Product code on card: FKB19</li><li>Made by Mattel, General Motors licensed</li><li>Barcode read by script: UPC-A 074299057854</li><li>Back of card only: front and car not in photo</li></ul></dd>
+<dt>Tags</dt><dd>hot wheels, then and now, 2018, mattel, FKB19, blister card</dd>
+<dt>Category</dt><dd>Toys &amp; Games &gt; Die-Cast Vehicles</dd>
+<dt>SEO title</dt><dd>Hot Wheels Then and Now 2018 FKB19, Carded</dd>
+<dt>SEO description</dt><dd>Hot Wheels 2018 Then and Now card 192/365, code FKB19, Mattel. UPC 074299057854. Back of the card shown.</dd>
+<dt>Identified from</dt><dd>Printed text &#x27;FKB19-D5C6&#x27;, &#x27;THEN AND NOW-2018&#x27;, &#x27;192/365&#x27;, Mattel and Hot Wheels logos, and the UPC-A barcode. Which car is on the front (the photo&#x27;s file name suggests a blue &#x27;55 Corvette, but the photo itself does not show it): needs employee check.</dd>
+<dt>Confidence</dt><dd>High for series, code and barcode; car model needs employee check</dd></dl>
+<h3>Duplicate check</h3>
+<p class="stat">Perceptual hash distance (0 to 64, lower is more alike) against the other cut-outs: Toy typewriter in its box: 24; Loose die-cast car: 26; Opened LEGO set on a carpet: 32.<br><b>No duplicate: every other distance is above 8.</b></p>
+<details><summary>Shopify productCreate payload (dry run, not sent)</summary>
+<pre>{
+ &quot;query&quot;: &quot;mutation productCreate($input: ProductInput!, $media: [CreateMediaInput!]) { productCreate(input: $input, media: $media) { product { id } userErrors { field message } } }&quot;,
+ &quot;variables&quot;: {
+  &quot;input&quot;: {
+   &quot;title&quot;: &quot;Hot Wheels - Then and Now 2018 - Card Back FKB19 Blue &#x27;55 Corvette&quot;,
+   &quot;descriptionHtml&quot;: &quot;&lt;p&gt;The back of a Hot Wheels blister card from the 2018 Then and Now series, card 192/365, code FKB19. The photo shows only the back of the card, so the car and the card front are not visible. The barcode on the card was read by the script.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Series printed on card: Then and Now 2018, 192/365&lt;/li&gt;&lt;li&gt;Product code on card: FKB19&lt;/li&gt;&lt;li&gt;Made by Mattel, General Motors licensed&lt;/li&gt;&lt;li&gt;Barcode read by script: UPC-A 074299057854&lt;/li&gt;&lt;li&gt;Back of card only: front and car not in photo&lt;/li&gt;&lt;/ul&gt;&quot;,
+   &quot;productType&quot;: &quot;Toys &amp; Games &gt; Die-Cast Vehicles&quot;,
+   &quot;tags&quot;: [
+    &quot;hot wheels&quot;,
+    &quot;then and now&quot;,
+    &quot;2018&quot;,
+    &quot;mattel&quot;,
+    &quot;FKB19&quot;,
+    &quot;blister card&quot;
+   ],
+   &quot;seo&quot;: {
+    &quot;title&quot;: &quot;Hot Wheels Then and Now 2018 FKB19, Carded&quot;,
+    &quot;description&quot;: &quot;Hot Wheels 2018 Then and Now card 192/365, code FKB19, Mattel. UPC 074299057854. Back of the card shown.&quot;
+   },
+   &quot;status&quot;: &quot;DRAFT&quot;,
+   &quot;variants&quot;: [
+    {
+     &quot;sku&quot;: &quot;TOY-0004&quot;,
+     &quot;price&quot;: &quot;0.00&quot;,
+     &quot;inventoryQuantities&quot;: [
+      {
+       &quot;availableQuantity&quot;: 2,
+       &quot;locationId&quot;: &quot;gid://shopify/Location/SAMPLE&quot;
+      }
+     ]
+    }
+   ]
+  },
+  &quot;media&quot;: [
+   {
+    &quot;originalSource&quot;: &quot;https://SAMPLE-STAGING-URL/cardback_2048.jpg&quot;,
+    &quot;mediaContentType&quot;: &quot;IMAGE&quot;,
+    &quot;alt&quot;: &quot;Hot Wheels - Then and Now 2018 - Card Back FKB19 Blue &#x27;55 Corvette&quot;
+   }
+  ]
+ },
+ &quot;_note&quot;: &quot;SAMPLE values for sku, price, quantity, location and image URL: entered by the employee in the real app. DRY RUN: never sent.&quot;
+}</pre></details>
+</section>
+<h2>Measured on this run</h2>
+<div class="card tw"><table><tr><th>Photo</th><th>Mask time (CPU)</th><th>Output 2048 PNG</th></tr>
+<tr><td>Toy typewriter in its box</td><td>4.97 s</td><td>3841 KB</td></tr><tr><td>Loose die-cast car</td><td>4.65 s</td><td>1576 KB</td></tr><tr><td>Opened LEGO set on a carpet</td><td>4.9 s</td><td>1510 KB</td></tr><tr><td>Blister card, back side</td><td>4.74 s</td><td>6137 KB</td></tr></table>
+<p class="stat">Mask time is the model run only, measured on a laptop CPU with the lite BiRefNet model, after the model file was loaded (loading is a one-time cost). Average 4.8 s per photo. The model works on a fixed internal size, so time does not change much with photo size. Cropping, compositing and saving add a little more. Duplicate hashes and payload building are instant.</p>
+<p class="stat">Duplicate check rule: perceptual hash (64 bits) of each white cut-out; distance of 8 or less flags a possible duplicate for the employee. To show a hit, the toy car's cut-out was shrunk to 900 px and re-saved as a low quality JPEG (a simulated re-upload), and it matched at distance 0. The four real photos are all far apart (24 to 32).</p>
+<p class="stat">Barcode: one of the four photos shows a barcode and it was read (UPC-A 074299057854). The other three show none.</p></div>
+
+<h2>What is not shown</h2>
+<ul class="plain"><li>No call is made to Shopify. The payloads are the Admin API productCreate input, built and printed only. They were not tested against a store.</li>
+<li>SKU, price, quantity, location and image URL in the payloads are sample values, standing in for what the employee types in.</li>
+<li>The listing drafts were written by Claude looking at each photo, with the store instructions above. In the real app this step is an API call with the store's own instructions.</li></ul>
+
+<h2>Photo credits</h2>
+<ul class="plain"><li>Toy typewriter in its box: <a href="https://commons.wikimedia.org/wiki/File:Original_packaging,_cardboard_box_for_the_Mettoy_Minor_toy_typewriter.jpg" rel="noopener">Original packaging, cardboard box for the Mettoy Minor toy typewriter.jpg</a> by Jamillah Knowles, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener">CC BY-SA 4.0</a>. Source photo cut out and resized for this demo.</li><li>Loose die-cast car: <a href="https://commons.wikimedia.org/wiki/File:HOT_WHEELS_MAINLINE_2013_-_CHEVY_CAMARO.jpg" rel="noopener">HOT WHEELS MAINLINE 2013 - CHEVY CAMARO.jpg</a> by BenedictLiang, <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">CC0</a>. Source photo cut out and resized for this demo.</li><li>Opened LEGO set on a carpet: <a href="https://commons.wikimedia.org/wiki/File:Lego_Space_-_Set_6842_Shuttle_Craft_(7539329454).jpg" rel="noopener">Lego Space - Set 6842 Shuttle Craft (7539329454).jpg</a> by InSapphoWeTrust (Flickr), <a href="https://creativecommons.org/licenses/by-sa/2.0/" rel="noopener">CC BY-SA 2.0</a>. Source photo cut out and resized for this demo.</li><li>Blister card, back side: <a href="https://commons.wikimedia.org/wiki/File:Hot_Wheels_2018_-_Then%2BNow_-_Blue_%2755_Corvette_(FKB19)_-_Rear_of_packaging.jpg" rel="noopener">Hot Wheels 2018 - Then+Now - Blue &#x27;55 Corvette (FKB19) - Rear of packaging.jpg</a> by J.P. Manalo, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener">CC BY-SA 4.0</a>. Source photo cut out and resized for this demo.</li></ul>
+</main>
+</body>
+</html>
