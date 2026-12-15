@@ -57,9 +57,9 @@ function update() {
 }
 function renderGrid() {
   const ch = ($('letter').value || 'e')[0], g = G.g[ch]; if (!g) { $('fixed').textContent = $('varied').textContent = 'Letter not in the sample font.'; return; }
-  const U = st.sampleU, pad = 40, vb = `${-pad} ${-G.asc - pad} ${g.a + 2 * pad} ${G.asc - G.desc + 2 * pad}`; let a = '', b = '';
+  const box = new paper.CompoundPath(g.d).bounds, pad = 80, vb = `${box.x - pad} ${box.y - pad} ${box.width + 2 * pad} ${box.height + 2 * pad}`, U = st.sampleU; let a = '', b = '';
   for (let i = 0; i < 12; i++) {
-    a += `<div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><path fill="#111" d="${g.d}"/></svg></div>`;
+    if (i < 6) a += `<div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><path fill="#111" d="${g.d}"/></svg></div>`;
     const r = Toner.tonePath(g.d, P, { U, seed: st.seed, pathIndex: 100 + i, gx: i * 900, gy: 0, fseed: Toner.hash(st.seed, 7) });
     b += `<div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><path fill="#111" d="${r.d}"/></svg></div>`;
   }
@@ -71,7 +71,7 @@ function loadText(text, label) { try { st.doc = parseDoc(text); $('msg').textCon
 function loadSample(i) { loadText(typeset(TITLES[i])); }
 
 // ---- UI
-const sel = $('sample'); TITLES.slice(0, 6).forEach((t, i) => sel.add(new Option(t, i)));
+const sel = $('sample'); [7, 0, 2, 4, 5, 3].forEach(i => sel.add(new Option(TITLES[i], i)));
 sel.onchange = () => loadSample(+sel.value);
 $('sliders').innerHTML = NAMES.map(([k, n]) => `<label>${n} <b id="v_${k}">${P[k]}</b><input type="range" min="0" max="100" value="${P[k]}" id="s_${k}"></label>`).join('');
 NAMES.forEach(([k]) => $('s_' + k).oninput = e => { P[k] = +e.target.value; $('v_' + k).textContent = P[k]; schedule(); });
@@ -115,6 +115,6 @@ $('bzip').onclick = () => { if (!zipFiles) return; const a = document.createElem
 // sample-type scale: 70th percentile letter height of the sample alphabet
 st.sampleU = Toner.estimateU(Object.values(G.g).filter(g => g.d).map(g => g.d));
 window.__app = { st, P, toneDoc, parseDoc, typeset, update, get tonedStr() { return tonedStr; }, loadText, runBatch, TITLES };
-loadSample(0);
+loadSample(7);
 $('bw').value = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
 })();

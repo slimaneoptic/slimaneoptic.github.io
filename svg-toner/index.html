@@ -21,7 +21,7 @@ h2 { font-size:1.1rem; margin:1.8rem 0 .3rem; }
 .note { font-size:.9rem; } .note strong { color:var(--ink); }
 .card { background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:.9rem 1rem; }
 .row { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:center; }
-select { max-width:100%; }
+select { max-width:100%; } .row > label { min-width:0; max-width:100%; }
 select, input[type=number], input[type=text], button, .btn { font:inherit; font-size:.92rem; color:var(--ink); background:var(--card); border:2px solid var(--rule); border-radius:8px; padding:.3rem .7rem; }
 button, .btn { cursor:pointer; } button.main { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
@@ -33,7 +33,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
 .paper { background:#fbfaf6; border:1px solid var(--rule); border-radius:10px; position:relative; overflow:hidden; }
 .paper svg { display:block; width:100%; height:auto; }
 #cmp svg.top { position:absolute; inset:0; }
-#cmp .tag { position:absolute; top:6px; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; background:rgba(20,32,43,.8); color:#fff; border-radius:6px; padding:.1rem .45rem; z-index:2; }
+#cmp { padding-top:1.9rem; } #cmp #topwrap { top:1.9rem !important; } #cmp .tag { position:absolute; top:6px; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; background:rgba(20,32,43,.8); color:#fff; border-radius:6px; padding:.1rem .45rem; z-index:2; }
 #cmp #divider { position:absolute; top:0; bottom:0; width:2px; background:var(--blue); z-index:3; pointer-events:none; }
 #wipe { width:100%; accent-color:var(--blue); }
 .grid { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
@@ -68,8 +68,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
 <h2>Before and after</h2>
 <div class="row" style="margin-bottom:.4rem"><label><input type="checkbox" id="zoom"> Zoom in (first words)</label>
   <button type="button" class="main" id="dl">Download SVG</button><span class="note" id="dlinfo" style="margin:0"></span></div>
-<div class="paper" id="cmp"><div class="tag" style="left:6px">Original</div><div class="tag" style="right:6px">Toner</div><div id="base"></div><div id="topwrap" style="position:absolute;inset:0;clip-path:inset(0 0 0 50%)"></div><div id="divider" style="left:50%"></div></div>
-<input type="range" id="wipe" min="0" max="100" value="50" aria-label="Before and after">
+<div class="paper" id="cmp"><div class="tag" style="left:6px">Original</div><div class="tag" style="right:6px">Toner</div><div id="base"></div><div id="topwrap" style="position:absolute;inset:0;clip-path:inset(0 0 0 28%)"></div><div id="divider" style="left:28%"></div></div>
+<input type="range" id="wipe" min="0" max="100" value="28" aria-label="Before and after">
 
 <h2>The same letter, twelve times</h2>
 <div class="row"><label>Letter <input type="text" id="letter" value="e" maxlength="1" style="width:3rem;text-align:center"></label></div>
