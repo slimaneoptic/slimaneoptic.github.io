@@ -8,6 +8,9 @@
 // (tab closed or switched, another page opened, phone app put away). Time after a return to the tab is not counted:
 // one summary per page view keeps the API inside its free quota. No summary when the page was in front for less than
 // half a second with no click (redirects, tabs never looked at). See track() below for what a summary holds.
+// A page can opt in to more with <script defer src="/hit.js" data-tour>: coming back to the tab after a summary starts
+// a new page view with its own summary (TOUR_MAX per page load), and the page's script can call window.scTrack("name")
+// for a control that is not a click (a slider, a dropped file). Names only: never values, typed text or file names.
 // Cloudflare Web Analytics: paste the site token from the Cloudflare dashboard into CF_TOKEN (one-line change).
 (function () {
   var CF_TOKEN = "140371deb465473999cccc80af35559b";
@@ -16,6 +19,7 @@
   var KEEP = ["site", "color", "q", "sel", "theme", "utm_source", "utm_medium", "utm_campaign"];
   if (window.__scHit) return; // once per page load, even if the tag is on the page twice
   window.__scHit = 1;
+  var TOUR_MAX = 8, tour = !!(document.currentScript && document.currentScript.hasAttribute("data-tour")); // read now: null later
 
   var params, host = location.hostname, local = host === "localhost" || host === "127.0.0.1";
   try { params = new URLSearchParams(location.search); } catch (e) { return; }
@@ -66,12 +70,12 @@
   var qs = kept.toString(), tz = "";
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* old browser */ }
   var path = location.pathname, t0 = Date.now(); // t0: the page-load time, sent again in the summary to pair the two
-  var body = JSON.stringify({
+  var view = {
     path: path, qs: qs ? ("?" + qs).slice(0, 200) : "", title: (document.title || "").slice(0, 120),
     ref: (document.referrer || "").split(/[?#]/)[0].slice(0, 300), lang: navigator.language || "", tz: tz,
     sw: screen.width || 0, sh: screen.height || 0, sid: sid, t: t0
-  });
-  post(body);
+  };
+  post(JSON.stringify(view));
 
   // Wait for the page's own markup (hit.js is loaded with defer, so this is at once) but not for the page's scripts.
   try {
@@ -199,18 +203,27 @@
             (el.tagName === "INPUT" && !/^(checkbox|radio)$/i.test(el.type))) return;
         el = el.closest(SEL);
         if (!el) return;
-        var l = labelOf(el), last = clicks[clicks.length - 1];
-        if (!l) return;
-        if (last && last.l === l) { last.n = Math.min(1000, (last.n || 1) + 1); return; }
-        if (clicks.length < MAX_CLICKS) clicks.push({ l: l, ms: Math.max(0, Math.round(now() - start)) });
+        var l = labelOf(el);
+        add(l);
       } catch (err) { /* never break the page */ }
     }, true);
+    function add(l) {
+      var last = clicks[clicks.length - 1];
+      if (!l || sent) return;
+      if (last && last.l === l) { last.n = Math.min(1000, (last.n || 1) + 1); return; }
+      if (clicks.length < MAX_CLICKS) clicks.push({ l: l, ms: Math.max(0, Math.round(now() - start)) });
+    }
+    if (tour) window.scTrack = function (l) { try { add(clean(l)); } catch (e) { /* never break the page */ } };
     window.addEventListener("scroll", function () { if (!timer) timer = setTimeout(measure, 250); }, { passive: true });
     window.addEventListener("focus", tick);
     window.addEventListener("blur", function () { tick(); setTimeout(tick, 100); }); // focus may move into an iframe
     document.addEventListener("visibilitychange", function () {
       tick();
       if (document.visibilityState === "hidden") leave();
+      else if (tour && sent && --TOUR_MAX > 0) { // back on the tab: a new page view, paired with its own summary
+        t0 = Date.now(); view.t = t0; post(JSON.stringify(view));
+        start = now(); active = 0; scroll = 0; clicks = []; sent = false; since = isActive() ? start : -1;
+      }
     });
     window.addEventListener("pagehide", leave);
   }

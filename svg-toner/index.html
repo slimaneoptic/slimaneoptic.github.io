@@ -4,91 +4,118 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Photocopy toner for outlined type: SVG demo</title>
-<meta name="description" content="Worn-toner effects built into the real vector outlines of outlined type: every copy of a letter comes out different, layout untouched, export is plain SVG paths.">
+<title>Worn toner for outlined type: SVG study</title>
+<meta name="description" content="Photocopier wear worked into the real vector outlines of type. No two letters wear the same way, the layout stays put, and the export is plain SVG paths.">
 <style>
-:root { --ink:#14202B; --paper:#F6F8FA; --card:#fff; --slate:#5B6B7A; --rule:#D5DBE1; --blue:#2A78D6; }
+:root { --ink:#111; --paper:#f1f1ee; --dim:#5c5c58; --line:#c9c9c3; }
 * { box-sizing:border-box; }
-html, body { margin:0; background:var(--paper); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.55; }
-.bar { height:3.25rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0 1.25rem; border-bottom:1px solid var(--rule); }
-.bar a { color:var(--ink); text-decoration:none; font-weight:700; white-space:nowrap; }
-.bar span { color:var(--slate); font-size:.95rem; white-space:nowrap; }
-@media (max-width:560px) { .bar span { display:none; } }
-main { max-width:980px; margin:0 auto; padding:1.25rem 16px 3rem; }
-h1 { font-size:clamp(1.3rem,4.5vw,1.9rem); line-height:1.3; margin:0 0 .3rem; }
-h2 { font-size:1.1rem; margin:1.8rem 0 .3rem; }
-.lead, .note { color:var(--slate); margin:0 0 .8rem; }
-.note { font-size:.9rem; } .note strong { color:var(--ink); }
-.card { background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:.9rem 1rem; }
-.row { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:center; }
-select { max-width:100%; } .row > label { min-width:0; max-width:100%; }
-select, input[type=number], input[type=text], button, .btn { font:inherit; font-size:.92rem; color:var(--ink); background:var(--card); border:2px solid var(--rule); border-radius:8px; padding:.3rem .7rem; }
-button, .btn { cursor:pointer; } button.main { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; }
-button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
-#drop { border:2px dashed var(--rule); border-radius:10px; padding:.55rem .9rem; font-size:.9rem; color:var(--slate); }
-#drop.over { border-color:var(--blue); color:var(--blue); }
-.sliders { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.4rem 1.2rem; margin-top:.8rem; }
-.sliders label { font-size:.88rem; display:block; } .sliders input { width:100%; accent-color:var(--blue); }
-.sliders b { font-weight:600; float:right; color:var(--slate); }
-.paper { background:#fbfaf6; border:1px solid var(--rule); border-radius:10px; position:relative; overflow:hidden; }
-.paper svg { display:block; width:100%; height:auto; }
-#cmp svg.top { position:absolute; inset:0; }
-#cmp { padding-top:1.9rem; } #cmp #topwrap { top:1.9rem !important; } #cmp .tag { position:absolute; top:6px; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; background:rgba(20,32,43,.8); color:#fff; border-radius:6px; padding:.1rem .45rem; z-index:2; }
-#cmp #divider { position:absolute; top:0; bottom:0; width:2px; background:var(--blue); z-index:3; pointer-events:none; }
-#wipe { width:100%; accent-color:var(--blue); }
-.grid { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
-@media (max-width:640px) { .grid { grid-template-columns:repeat(4,1fr); } }
-.grid .paper svg { height:auto; }
-.cap { font-size:.82rem; color:var(--slate); margin:.5rem 0 .25rem; }
-#stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.5rem; margin-top:.7rem; }
-#stats div { border:1px solid var(--rule); border-radius:10px; padding:.45rem .7rem; background:var(--card); font-size:.88rem; } #stats b { display:block; font-size:1.15rem; }
-.err { color:#B3261E; font-size:.9rem; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif; }
+a { color:inherit; }
+.wrap { padding-left:clamp(16px,3.2vw,48px); padding-right:clamp(16px,3.2vw,48px); }
+.bar { display:flex; justify-content:space-between; gap:1rem; padding-top:14px; padding-bottom:14px; font-size:14px; }
+.bar a { font-weight:700; text-decoration:none; } .bar span { color:var(--dim); }
+h1 { font-size:clamp(20px,2.1vw,28px); line-height:1.25; font-weight:700; margin:clamp(10px,2vw,26px) 0 4px; letter-spacing:-.01em; }
+h2 { font-size:20px; line-height:1.3; margin:0 0 4px; letter-spacing:-.005em; }
+p { margin:0; max-width:66ch; } .dim { color:var(--dim); } .small { font-size:14px; }
+section { padding-top:clamp(48px,7vw,96px); }
+/* the sheet */
+#sheet { position:relative; margin-top:clamp(10px,2vw,24px); touch-action:pan-y; cursor:ew-resize; user-select:none; -webkit-user-select:none; }
+#sheet svg { display:block; width:100%; height:auto; max-height:62vh; }
+#topwrap { position:absolute; inset:0; }
+#divider { position:absolute; top:0; bottom:0; width:1px; background:var(--ink); pointer-events:none; }
+.ends { display:flex; justify-content:space-between; font-size:14px; color:var(--dim); margin-top:12px; }
+#wipe { display:block; width:calc(100% + 15px); margin:-13px 0 0 -7.5px; position:relative; }
+/* controls */
+.tools { display:flex; flex-wrap:wrap; gap:10px 12px; align-items:center; margin-top:22px; }
+button, select, input[type=number], input[type=text] { font:inherit; font-size:15px; color:var(--ink); background:transparent; border:1px solid var(--ink); border-radius:0; padding:8px 14px; min-height:42px; max-width:100%; }
+select { padding-right:8px; } button { cursor:pointer; } button:hover { background:#e3e3de; }
+button.main, button[aria-pressed=true] { background:var(--ink); color:var(--paper); } button.main:hover { background:#333; }
+button:disabled { opacity:.4; cursor:default; }
+:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+.set { display:flex; } .set button + button { border-left:0; } .set button[aria-pressed=true] + button { border-left:1px solid var(--ink); }
+.sliders { display:grid; grid-template-columns:repeat(6,1fr); gap:16px 28px; margin-top:24px; }
+.sliders label { font-size:14px; display:block; } .sliders b { float:right; font-weight:400; color:var(--dim); font-variant-numeric:tabular-nums; }
+input[type=range] { -webkit-appearance:none; appearance:none; background:transparent; width:100%; height:26px; margin:0; cursor:pointer; }
+input[type=range]::-webkit-slider-runnable-track { height:1px; background:var(--ink); } input[type=range]::-moz-range-track { height:1px; background:var(--ink); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:15px; height:15px; border-radius:50%; background:var(--ink); margin-top:-7px; } input[type=range]::-moz-range-thumb { width:15px; height:15px; border:0; border-radius:50%; background:var(--ink); }
+#msg { margin-top:18px; min-height:1.5em; } .err { color:#a3160c; }
+body.over #sheet { outline:2px dashed var(--ink); outline-offset:8px; }
+/* twelve */
+.twelve { display:grid; grid-template-columns:repeat(6,1fr); gap:clamp(10px,2vw,30px) clamp(8px,1.6vw,26px); margin-top:24px; }
+.twelve svg { display:block; width:100%; height:auto; }
+.head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:14px 40px; }
+.head label { white-space:nowrap; font-size:15px; } #letter { width:52px; text-align:center; padding:8px 4px; margin-left:8px; }
+/* wall */
+#wall { margin-top:26px; overflow:hidden; min-height:calc(var(--row) * 7); --row:clamp(44px,7.2vw,112px); }
+#wall .r { display:flex; height:var(--row); white-space:nowrap; } #wall .r svg { margin-right:calc(var(--row) * .3); height:100%; width:auto; flex:none; display:block; opacity:0; transition:opacity .25s; } #wall .r svg.on { opacity:1; }
+/* batch */
+#stats { display:flex; flex-wrap:wrap; gap:18px 44px; margin-top:24px; } #stats div { font-size:14px; color:var(--dim); } #stats b { display:block; font-size:24px; line-height:1.25; color:var(--ink); font-weight:700; font-variant-numeric:tabular-nums; }
+.tools label { font-size:15px; } .tools input[type=number] { width:92px; margin-left:6px; padding:8px 8px; }
+footer { margin-top:clamp(56px,8vw,110px); padding-top:20px; padding-bottom:40px; border-top:1px solid var(--line); } footer p + p { margin-top:8px; }
+@media (max-width:1000px) { .sliders { grid-template-columns:repeat(3,1fr); } }
+@media (max-width:640px) { .sliders { grid-template-columns:1fr 1fr; gap:10px 20px; } .twelve { grid-template-columns:repeat(4,1fr); } .bar span { display:none; } #sheet svg { max-height:none; } }
+@media (prefers-reduced-motion:reduce) { #wall .r svg { transition:none; } }
 </style>
-<script defer src="/hit.js"></script>
+<script defer src="/hit.js?v=2" data-tour></script>
 </head>
 <body>
-<header class="bar"><a href="/">S'limane Chanchoul</a><span>Demo: toner wear on outlined type</span></header>
+<header class="bar wrap"><a href="/">S'limane Chanchoul</a><span>Working sample, SVG in and SVG out</span></header>
 <main>
-<h1>Photocopy toner, built into the outlines</h1>
-<p class="lead">Drop an outlined SVG, or use a sample title. Every letter gets its own wear: the edges change, ink pools, strokes crack, specks land. Nothing moves on the page.</p>
-<p class="note"><strong>Sample type, not your typeface.</strong> The letters are Yrsa Regular (SIL Open Font License), turned into outlines with fontTools. They stand in for your outlined type.</p>
+<div class="wrap">
+  <h1>Worn toner, cut into the outlines</h1>
+  <p class="dim">Drag across the title. Left is the clean outline, right is the same outline after the copier. Only the letter shapes change, never their place.</p>
+  <div id="sheet"><div id="base"></div><div id="topwrap"></div><div id="divider"></div></div>
+  <input type="range" id="wipe" min="0" max="100" value="100" step="0.1" aria-label="Compare clean and worn">
+  <div class="ends"><span>Clean outline</span><span>Worn</span></div>
 
-<div class="card">
-  <div class="row">
-    <label>Sample <select id="sample"></select></label>
-    <span id="drop">or drop an outlined SVG here
-      <input type="file" id="file" accept=".svg,image/svg+xml" style="display:none"> <button type="button" id="pick">Choose file</button></span>
-    <label>Seed <input type="number" id="seed" value="1" min="0" max="999999" style="width:6.5rem"></label>
-    <button type="button" id="dice">New seed</button>
+  <div class="tools">
+    <select id="sample" aria-label="Sample title" data-track="sample title"></select>
+    <button type="button" id="pick" data-track="open own SVG">Open your SVG</button><input type="file" id="file" accept=".svg,image/svg+xml" hidden>
+    <button type="button" id="dice" data-track="make another copy">Make another copy</button>
+    <div class="set" role="group" aria-label="Wear">
+      <button type="button" data-set="light" data-track="wear light">Light</button><button type="button" data-set="worn" data-track="wear worn">Worn</button><button type="button" data-set="heavy" data-track="wear breaking up">Breaking up</button>
+    </div>
+    <button type="button" class="main" id="dl" data-track="download SVG">Download SVG</button>
   </div>
   <div class="sliders" id="sliders"></div>
-  <p class="note" id="msg" style="margin:.6rem 0 0"></p>
+  <p class="small dim" id="msg" role="status"></p>
 </div>
 
-<h2>Before and after</h2>
-<div class="row" style="margin-bottom:.4rem"><label><input type="checkbox" id="zoom"> Zoom in (first words)</label>
-  <button type="button" class="main" id="dl">Download SVG</button><span class="note" id="dlinfo" style="margin:0"></span></div>
-<div class="paper" id="cmp"><div class="tag" style="left:6px">Original</div><div class="tag" style="right:6px">Toner</div><div id="base"></div><div id="topwrap" style="position:absolute;inset:0;clip-path:inset(0 0 0 28%)"></div><div id="divider" style="left:28%"></div></div>
-<input type="range" id="wipe" min="0" max="100" value="28" aria-label="Before and after">
+<section class="wrap">
+  <div class="head"><div><h2>One letter, twelve copies</h2><p class="dim">A font repeats the same flaw every time. Here each copy of the same outline wears in its own way.</p></div>
+  <label>Letter<input type="text" id="letter" value="e" maxlength="1" autocomplete="off"></label></div>
+  <div class="twelve" id="varied"></div>
+</section>
 
-<h2>The same letter, twelve times</h2>
-<div class="row"><label>Letter <input type="text" id="letter" value="e" maxlength="1" style="width:3rem;text-align:center"></label></div>
-<p class="cap">As a fixed font: the same shape every time</p><div class="grid" id="fixed"></div>
-<p class="cap">With toner: twelve different shapes from the same outline</p><div class="grid" id="varied"></div>
+<section>
+  <div class="wrap"><h2>A stretch of titles</h2><p class="dim">Sample titles, each with its own wear, drawn by your browser when you get here. The wear drifts along each line instead of restarting at every letter.</p></div>
+  <div id="wall" aria-hidden="true"></div>
+</section>
 
-<h2>Batch run</h2>
-<p class="note">Cycles through 40 public-domain titles, each with its own seed, in your browser. Reports what it measured.</p>
-<div class="row"><label>Titles <input type="number" id="bn" value="100" min="1" max="5000" style="width:6rem"></label>
-  <label>Workers <input type="number" id="bw" value="4" min="1" max="16" style="width:4.5rem"></label>
-  <button type="button" class="main" id="brun">Run batch</button><button type="button" id="bzip" disabled>Download ZIP</button><span class="note" id="bmsg" style="margin:0"></span></div>
-<div id="stats"></div>
+<section class="wrap" id="batch">
+  <h2>Run a batch</h2>
+  <p class="dim">Try it on the sample titles, or on up to 500 of your own SVG files. It measures the time and the file sizes on your machine.</p>
+  <div class="tools">
+    <label>Titles<input type="number" id="bn" value="100" min="1" max="5000"></label>
+    <label>Workers<input type="number" id="bw" value="4" min="1" max="16"></label>
+    <button type="button" class="main" id="brun" data-track="run batch">Run sample batch</button>
+    <button type="button" id="bown" data-track="batch own files">Use my SVG files</button><input type="file" id="bfiles" accept=".svg,image/svg+xml" multiple hidden>
+    <button type="button" id="bzip" disabled data-track="download batch ZIP">Download ZIP</button>
+    <span class="small dim" id="bmsg" role="status"></span>
+  </div>
+  <div id="stats"></div>
+</section>
 
-<h2>What you get</h2>
-<p class="note">Plain SVG paths: no raster, no filters, no masks, no clip tricks. Each letter stays at its place; only its outline changes. The same seed gives the same result. Paper.js (MIT) does the path boolean operations; the wear itself is written for this page.</p>
+<footer class="wrap small dim">
+  <p>The letters are sample type: Yrsa Regular, SIL Open Font License, converted to outlines. They stand in for your typeface.</p>
+  <p>How it works: each outline is turned into a distance field, the wear is worked out on that field, and the result is traced back to closed curves. The file you download holds paths only, with no images, filters or masks. The same seed gives the same result. Paper.js (MIT) reads the incoming paths.</p>
+  <p>Your SVG files stay in your browser. Visits are counted: <a href="/privacy/">what is logged</a>.</p>
+</footer>
 </main>
 <script src="paper-core.min.js"></script>
-<script src="glyphs.js"></script>
-<script src="toner.js"></script>
-<script src="app.js"></script>
+<script src="glyphs.js?v=2"></script>
+<script src="toner.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
