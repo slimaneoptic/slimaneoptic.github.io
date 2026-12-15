@@ -154,6 +154,10 @@ function exportTitle(title, seed, P, U, G) {
   const pad = 60;
   return { svg: `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-G.asc - pad} ${Math.round(x) + 2 * pad} ${G.asc - G.desc + 2 * pad}"><g fill="#111">${out}</g></svg>`, nodes, letters: i };
 }
+// one batch job: a sample title, or the paths of a visitor's own file. Runs in a worker, or on the page if workers fail.
+function runJob(j, m, G) { const t0 = performance.now();
+  if (j.ds) { let nodes = 0; const out = j.ds.map((d, k) => { const t = tonePath(d, m.P, { U: j.U, seed: j.seed, pathIndex: k, gx: j.org[k][0], gy: j.org[k][1], fseed: hash(j.seed, 7) }); nodes += t.nodes; return t.d; }); return { i: j.i, nodes, letters: j.ds.length, ms: performance.now() - t0, out }; }
+  const o = exportTitle(j.title, j.seed, m.P, m.U, G); return { i: j.i, size: new TextEncoder().encode(o.svg).length, nodes: o.nodes, letters: o.letters, ms: performance.now() - t0, svg: m.keep ? o.svg : null }; }
 function estimateU(ds) { const hs = []; for (const d of ds) for (const g of groupLetters(contoursOf(d, 2))) { let a = 1e9, b = -1e9; for (const p of g[0]) { if (p[1] < a) a = p[1]; if (p[1] > b) b = p[1]; } hs.push(b - a); } hs.sort((x, y) => x - y); return hs.length ? hs[Math.floor(hs.length * 0.7)] : 100; }
-root.Toner = { DEF, exportTitle, estimateU, tonePath, hash, init() { if (!root.__ps) { root.__ps = true; paper.setup(new paper.Size(10, 10)); } } };
+root.Toner = { DEF, runJob, exportTitle, estimateU, tonePath, hash, init() { if (!root.__ps) { root.__ps = true; paper.setup(new paper.Size(10, 10)); } } };
 })(typeof window !== 'undefined' ? window : self);

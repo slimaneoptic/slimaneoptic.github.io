@@ -102,9 +102,12 @@ function zip(files) { const enc = new TextEncoder(), parts = [], cd = []; let of
 let zipFiles = null, running = false;
 const workers = () => Math.max(1, Math.min(16, +$('bw').value || 1));
 async function pool(jobs, nw, extra, done) { // hands jobs to workers in small groups
-  const ws = []; for (let k = 0; k < Math.min(nw, jobs.length); k++) ws.push(new Worker('worker.js?v=2')); let next = 0, fin = 0;
-  try { await new Promise((ok, bad) => ws.forEach(w => { const feed = () => { if (next >= jobs.length) return; const part = jobs.slice(next, next + 3); next += part.length; w.postMessage(Object.assign({ jobs: part, P: Object.assign({}, P), U: st.sampleU }, extra)); };
-    w.onmessage = e => { e.data.r.forEach(x => { fin++; done(x, fin); }); if (fin >= jobs.length) ok(); else feed(); }; w.onerror = e => bad(new Error(e.message || 'The batch stopped.')); feed(); })); } finally { ws.forEach(w => w.terminate()); }
+  const ws = [], got = new Set(), m = Object.assign({ P: Object.assign({}, P), U: st.sampleU }, extra); let next = 0, fin = 0; const take = x => { if (!got.has(x.i)) { got.add(x.i); done(x, ++fin); } };
+  try { for (let k = 0; k < Math.min(nw, jobs.length); k++) ws.push(new Worker('worker.js?v=3'));
+    await new Promise((ok, bad) => ws.forEach(w => { const feed = () => { if (next >= jobs.length) return; const part = jobs.slice(next, next + 3); next += part.length; w.postMessage(Object.assign({ jobs: part }, m)); };
+    w.onmessage = e => { e.data.r.forEach(take); if (fin >= jobs.length) ok(); else feed(); }; w.onerror = e => bad(new Error(e.message || 'The batch stopped.')); feed(); }));
+  } catch (e) { ws.forEach(w => w.terminate()); for (const j of jobs) if (!got.has(j.i)) { await new Promise(r => setTimeout(r, 0)); take(Toner.runJob(j, m, G)); } // no workers in this browser: draw on the page
+  } finally { ws.forEach(w => w.terminate()); }
 }
 const busy = b => { running = b; $('brun').disabled = $('bown').disabled = b; if (b) $('bzip').disabled = true; };
 async function runBatch(n, nw) {
