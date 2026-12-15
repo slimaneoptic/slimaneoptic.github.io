@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Photocopy toner for outlined type: SVG demo</title>
+<meta name="description" content="Worn-toner effects built into the real vector outlines of outlined type: every copy of a letter comes out different, layout untouched, export is plain SVG paths.">
+<style>
+:root { --ink:#14202B; --paper:#F6F8FA; --card:#fff; --slate:#5B6B7A; --rule:#D5DBE1; --blue:#2A78D6; }
+* { box-sizing:border-box; }
+html, body { margin:0; background:var(--paper); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.55; }
+.bar { height:3.25rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0 1.25rem; border-bottom:1px solid var(--rule); }
+.bar a { color:var(--ink); text-decoration:none; font-weight:700; white-space:nowrap; }
+.bar span { color:var(--slate); font-size:.95rem; white-space:nowrap; }
+@media (max-width:560px) { .bar span { display:none; } }
+main { max-width:980px; margin:0 auto; padding:1.25rem 16px 3rem; }
+h1 { font-size:clamp(1.3rem,4.5vw,1.9rem); line-height:1.3; margin:0 0 .3rem; }
+h2 { font-size:1.1rem; margin:1.8rem 0 .3rem; }
+.lead, .note { color:var(--slate); margin:0 0 .8rem; }
+.note { font-size:.9rem; } .note strong { color:var(--ink); }
+.card { background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:.9rem 1rem; }
+.row { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:center; }
+select { max-width:100%; }
+select, input[type=number], input[type=text], button, .btn { font:inherit; font-size:.92rem; color:var(--ink); background:var(--card); border:2px solid var(--rule); border-radius:8px; padding:.3rem .7rem; }
+button, .btn { cursor:pointer; } button.main { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+#drop { border:2px dashed var(--rule); border-radius:10px; padding:.55rem .9rem; font-size:.9rem; color:var(--slate); }
+#drop.over { border-color:var(--blue); color:var(--blue); }
+.sliders { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.4rem 1.2rem; margin-top:.8rem; }
+.sliders label { font-size:.88rem; display:block; } .sliders input { width:100%; accent-color:var(--blue); }
+.sliders b { font-weight:600; float:right; color:var(--slate); }
+.paper { background:#fbfaf6; border:1px solid var(--rule); border-radius:10px; position:relative; overflow:hidden; }
+.paper svg { display:block; width:100%; height:auto; }
+#cmp svg.top { position:absolute; inset:0; }
+#cmp .tag { position:absolute; top:6px; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; background:rgba(20,32,43,.8); color:#fff; border-radius:6px; padding:.1rem .45rem; z-index:2; }
+#cmp #divider { position:absolute; top:0; bottom:0; width:2px; background:var(--blue); z-index:3; pointer-events:none; }
+#wipe { width:100%; accent-color:var(--blue); }
+.grid { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+@media (max-width:640px) { .grid { grid-template-columns:repeat(4,1fr); } }
+.grid .paper svg { height:auto; }
+.cap { font-size:.82rem; color:var(--slate); margin:.5rem 0 .25rem; }
+#stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.5rem; margin-top:.7rem; }
+#stats div { border:1px solid var(--rule); border-radius:10px; padding:.45rem .7rem; background:var(--card); font-size:.88rem; } #stats b { display:block; font-size:1.15rem; }
+.err { color:#B3261E; font-size:.9rem; }
+</style>
+<script defer src="/hit.js"></script>
+</head>
+<body>
+<header class="bar"><a href="/">S'limane Chanchoul</a><span>Demo: toner wear on outlined type</span></header>
+<main>
+<h1>Photocopy toner, built into the outlines</h1>
+<p class="lead">Drop an outlined SVG, or use a sample title. Every letter gets its own wear: the edges change, ink pools, strokes crack, specks land. Nothing moves on the page.</p>
+<p class="note"><strong>Sample type, not your typeface.</strong> The letters are Yrsa Regular (SIL Open Font License), turned into outlines with fontTools. They stand in for your outlined type.</p>
+
+<div class="card">
+  <div class="row">
+    <label>Sample <select id="sample"></select></label>
+    <span id="drop">or drop an outlined SVG here
+      <input type="file" id="file" accept=".svg,image/svg+xml" style="display:none"> <button type="button" id="pick">Choose file</button></span>
+    <label>Seed <input type="number" id="seed" value="1" min="0" max="999999" style="width:6.5rem"></label>
+    <button type="button" id="dice">New seed</button>
+  </div>
+  <div class="sliders" id="sliders"></div>
+  <p class="note" id="msg" style="margin:.6rem 0 0"></p>
+</div>
+
+<h2>Before and after</h2>
+<div class="row" style="margin-bottom:.4rem"><label><input type="checkbox" id="zoom"> Zoom in (first words)</label>
+  <button type="button" class="main" id="dl">Download SVG</button><span class="note" id="dlinfo" style="margin:0"></span></div>
+<div class="paper" id="cmp"><div class="tag" style="left:6px">Original</div><div class="tag" style="right:6px">Toner</div><div id="base"></div><div id="topwrap" style="position:absolute;inset:0;clip-path:inset(0 0 0 50%)"></div><div id="divider" style="left:50%"></div></div>
+<input type="range" id="wipe" min="0" max="100" value="50" aria-label="Before and after">
+
+<h2>The same letter, twelve times</h2>
+<div class="row"><label>Letter <input type="text" id="letter" value="e" maxlength="1" style="width:3rem;text-align:center"></label></div>
+<p class="cap">As a fixed font: the same shape every time</p><div class="grid" id="fixed"></div>
+<p class="cap">With toner: twelve different shapes from the same outline</p><div class="grid" id="varied"></div>
+
+<h2>Batch run</h2>
+<p class="note">Cycles through 40 public-domain titles, each with its own seed, in your browser. Reports what it measured.</p>
+<div class="row"><label>Titles <input type="number" id="bn" value="100" min="1" max="5000" style="width:6rem"></label>
+  <label>Workers <input type="number" id="bw" value="4" min="1" max="16" style="width:4.5rem"></label>
+  <button type="button" class="main" id="brun">Run batch</button><button type="button" id="bzip" disabled>Download ZIP</button><span class="note" id="bmsg" style="margin:0"></span></div>
+<div id="stats"></div>
+
+<h2>What you get</h2>
+<p class="note">Plain SVG paths: no raster, no filters, no masks, no clip tricks. Each letter stays at its place; only its outline changes. The same seed gives the same result. Paper.js (MIT) does the path boolean operations; the wear itself is written for this page.</p>
+</main>
+<script src="paper-core.min.js"></script>
+<script src="glyphs.js"></script>
+<script src="toner.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
