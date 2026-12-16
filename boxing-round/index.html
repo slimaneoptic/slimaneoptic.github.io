@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>One simulated boxing round from one event record</title>
+<meta name="description" content="Two invented fighters, one simulated round. The replay, score, recap and commentary cues all come from the same time-stamped event record.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=1">
+<script defer src="/hit.js?v=2" data-tour></script>
+</head>
+<body>
+<a class="skip" href="#text-results">Skip to the text results</a>
+<header class="bar wrap"><a href="/">S'limane Chanchoul</a><span>Working sample, boxing round</span></header>
+<main class="wrap">
+  <div class="intro">
+    <h1>One round, one event record</h1>
+    <p class="lead">Two invented fighters box one 3-minute round. Nobody controls them: the engine reads their ratings and writes a time-stamped list of events. The replay, the clock, the score, the recap and the commentary cues are all read from that one list.</p>
+    <p class="note">Working sample. The fighters are invented and the visuals are simple 2D drawings. The numbers inside the engine are tuned by hand, not measured from real fights.</p>
+  </div>
+
+  <div class="top">
+    <section class="replay" aria-labelledby="h-replay">
+      <h2 id="h-replay" class="vh">Replay</h2>
+      <div class="screen">
+        <canvas id="cv" width="1000" height="560" role="img" aria-label="Replay drawing of the ring. Everything it shows is also in the text line below it and in the tables further down."></canvas>
+      </div>
+      <div class="transport" role="group" aria-label="Replay controls">
+        <button type="button" id="b-play" aria-pressed="false">Play</button>
+        <label class="seek"><span class="vh">Replay time</span><input type="range" id="seek" min="0" max="183" step="0.1" value="0"></label>
+        <span class="tc" id="tc" aria-hidden="true">0:00.0</span>
+        <div class="seg" role="group" aria-label="Replay speed">
+          <button type="button" data-speed="1" aria-pressed="true">1x</button>
+          <button type="button" data-speed="2" aria-pressed="false">2x</button>
+          <button type="button" data-speed="4" aria-pressed="false">4x</button>
+        </div>
+        <button type="button" id="b-prev">Previous key event</button>
+        <button type="button" id="b-next">Next key event</button>
+      </div>
+      <div class="cue-now" id="cue-now">
+        <p class="cue-meta" id="cue-meta">Cue</p>
+        <p class="cue-text" id="cue-text">Run a round to see the cues.</p>
+      </div>
+      <p class="nowline" id="nowline"></p>
+      <p class="open-track">No audio here. The announcer track is left open for your announcer; the cues are timed notes for them.</p>
+    </section>
+
+    <aside class="side" aria-labelledby="h-fighters">
+      <h2 id="h-fighters">Fighters and ratings</h2>
+      <p class="hint">Ratings run from 0 to 100. Reach is in centimeters, 150 to 215. Change a number, then run the round.</p>
+      <form id="fighters" class="fighters" novalidate></form>
+      <div class="run">
+        <label class="seed">Seed <input type="number" id="seed" min="1" max="999999" step="1" value="7" inputmode="numeric"></label>
+        <button type="button" id="b-run" class="primary">Run round</button>
+      </div>
+      <p class="formerr" id="formerr" role="alert"></p>
+      <div class="csv">
+        <label class="filebtn">Import CSV <input type="file" id="f-csv" accept=".csv,text/csv"></label>
+        <a href="#" id="dl-template">Download CSV template</a>
+      </div>
+      <p class="csvmsg" id="csvmsg" role="alert"></p>
+    </aside>
+  </div>
+
+  <p class="vh" id="announce" aria-live="polite"></p>
+
+  <div id="text-results" tabindex="-1">
+    <section class="block cardrow" aria-labelledby="h-score">
+      <div class="scorecard">
+        <h2 id="h-score">Score card, 10-point must</h2>
+        <div id="score"></div>
+      </div>
+      <div class="recap">
+        <h2 id="h-recap">Recap</h2>
+        <div id="recap"></div>
+        <h3>Punch stats</h3>
+        <div class="tablewrap"><table id="stats"></table></div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="h-cues">
+      <div class="bhead">
+        <h2 id="h-cues">Commentary cues</h2>
+        <p class="bnote">Timed notes for a human announcer, made from the event record. Each cue starts at the time of its first event and lasts until the next cue, so cues never overlap. Priority 1 must be called, 4 is filler.</p>
+        <p class="dl"><a href="#" id="dl-cues-csv">Download cues (CSV)</a> <a href="#" id="dl-cues-vtt">Download cues (WebVTT)</a></p>
+      </div>
+      <div class="tablewrap tall"><table id="cues"></table></div>
+    </section>
+
+    <section class="block" aria-labelledby="h-change">
+      <div class="bhead">
+        <h2 id="h-change">Change one rating</h2>
+        <p class="bnote">Pick a fighter and a rating, set a new value, then compare. The first table uses the current seed. The second runs 200 rounds (seeds 1 to 200) before and after.</p>
+      </div>
+      <div class="change" role="group" aria-label="Change one rating">
+        <label>Fighter <select id="ch-who"><option value="red">Red</option><option value="blue">Blue</option></select></label>
+        <label>Rating <select id="ch-key"></select></label>
+        <label>New value <input type="number" id="ch-val" min="0" max="100" step="1"></label>
+        <button type="button" id="b-compare">Compare</button>
+      </div>
+      <p class="formerr" id="ch-err" role="alert"></p>
+      <div id="change-out" class="changeout"></div>
+    </section>
+
+    <section class="block" aria-labelledby="h-summary">
+      <div class="bhead">
+        <h2 id="h-summary">Plain-text summary and files</h2>
+        <p class="dl"><a href="#" id="dl-json">Download the event record (JSON)</a> <a href="#" id="dl-txt">Download the summary (TXT)</a> <a href="#" id="dl-events">Download the events (CSV)</a>
+          <label class="filebtn">Load a saved record (JSON) <input type="file" id="f-json" accept=".json,application/json"></label></p>
+        <p class="csvmsg" id="jsonmsg" role="alert"></p>
+      </div>
+      <pre id="summary" class="summary" tabindex="0" aria-label="Plain-text summary"></pre>
+    </section>
+
+    <section class="block" aria-labelledby="h-events">
+      <div class="bhead">
+        <h2 id="h-events">Event record</h2>
+        <p class="bnote">Every event in time order. Movement snapshots (every half second) are hidden unless you ask for them.</p>
+        <label class="check"><input type="checkbox" id="show-moves"> Show movement events</label>
+      </div>
+      <div class="tablewrap tall"><table id="events"></table></div>
+    </section>
+  </div>
+
+  <section class="block how" aria-labelledby="h-how">
+    <h2 id="h-how">How replay and cues stay in sync</h2>
+    <ul>
+      <li>The engine writes one list. Each event has an id, a time in seconds, who did it, what it was, the target, the result, the effect and where both fighters stood.</li>
+      <li>A punch event is stamped with the moment the glove arrives. The replay starts the arm at the punch's start time and puts the glove on the target at exactly that stamp.</li>
+      <li>Clock, score, recap, cues and replay are separate functions that only read the list. Save the list as JSON, load it again, and all of them come out the same.</li>
+      <li>Rules in this sample: one round, three knockdowns stop it, a fighter who does not rise by 10 loses by KO, the referee may stop a badly hurt fighter, the bell ends a count.</li>
+    </ul>
+  </section>
+</main>
+<script src="engine.js?v=1"></script>
+<script src="derive.js?v=1"></script>
+<script src="main.js?v=1"></script>
+</body>
+</html>

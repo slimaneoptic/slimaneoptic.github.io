@@ -1,0 +1,21 @@
+{
+  "note": "An assumption of how a service playbook maps to metrics. Replace with the real playbook after hire.",
+  "metrics": [
+    {"key": "ontime", "label": "On-time jobs", "column": "On-time jobs (%)", "source": "scorecard", "unit": "%", "decimals": 1, "better": "higher", "amber": 3, "red": 6,
+     "action": "Review next week's job schedule with the dispatch lead. Move jobs that will not fit and tell the customers today."},
+    {"key": "repeat", "label": "Repeat visits", "column": "Repeat visits (%)", "source": "scorecard", "unit": "%", "decimals": 1, "better": "lower", "amber": 10, "red": 20,
+     "action": "Pull the 10 latest repeat visits. Find the common cause (parts, skills or diagnosis) and run a short toolbox talk on it."},
+    {"key": "quote", "label": "Quote turnaround", "column": "Quote turnaround (hours)", "source": "scorecard", "unit": " h", "decimals": 1, "better": "lower", "amber": 10, "red": 20,
+     "action": "Clear the open quote queue within 2 working days. Name one person to own quotes until turnaround is back at baseline."},
+    {"key": "customer", "label": "Customer score", "column": "Customer score (1-5)", "source": "scorecard", "unit": "", "decimals": 2, "better": "higher", "amber": 2, "red": 4,
+     "action": "Call the three lowest-scoring customers this week. Log what went wrong and agree one fix per account."},
+    {"key": "safety", "label": "Safety observations closed", "column": "Safety observations closed (%)", "source": "kpis", "unit": "%", "decimals": 1, "better": "higher", "amber": 5, "red": 10,
+     "action": "Close or re-date every open observation at the next site meeting. The branch lead signs off the list."},
+    {"key": "util", "label": "Utilization", "column": "Utilization (%)", "source": "kpis", "unit": "%", "decimals": 1, "better": "higher", "amber": 4, "red": 8,
+     "action": "Compare crew hours with booked jobs. Rebalance crews across the week or lend idle crews to a nearby branch."},
+    {"key": "revenue", "label": "Revenue", "column": "Revenue ($k)", "source": "kpis", "unit": "k", "prefix": "$", "decimals": 0, "better": "higher", "amber": 5, "red": 10,
+     "action": "List the quotes not yet booked and the jobs not yet invoiced. Agree a catch-up plan with finance before the next review."}
+  ],
+  "jobs_column": "Jobs completed",
+  "trend_months": 6
+}

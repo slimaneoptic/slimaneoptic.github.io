@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Branch monthly review: dashboard and one-page PDFs from three spreadsheets</title>
+<meta name="description" content="A working sample on invented data. Nine branches, built in the browser from three spreadsheets, with a one-page PDF per branch.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=1">
+<script defer src="/hit.js?v=2" data-tour></script>
+</head>
+<body>
+<header class="bar wrap"><a href="/">S'limane Chanchoul</a><span class="tag">Working sample, branch review</span></header>
+<main class="wrap">
+  <div class="head">
+    <div>
+      <h1>Branch monthly review</h1>
+      <p class="lead" id="lead">Loading the sample sheets.</p>
+    </div>
+    <ul class="notes">
+      <li>Working sample on invented data. Every branch and number here is made up.</li>
+      <li>It runs in your browser and reads the .xlsx files below. Login and hosting are not part of this sample.</li>
+      <li>The playbook rules are an assumption. Your own playbook would replace them.</li>
+    </ul>
+  </div>
+
+  <div class="toolbar" role="group" aria-label="Page actions">
+    <button type="button" class="btn primary" id="b-all" disabled>Export all branches (one PDF, one page each)</button>
+    <button type="button" class="btn" id="b-upload" aria-expanded="false" aria-controls="upload">Upload this month's sheets</button>
+    <span class="files" id="files" aria-live="polite"></span>
+  </div>
+
+  <section class="upload" id="upload" hidden aria-labelledby="up-h">
+    <h2 id="up-h">Upload this month's sheets</h2>
+    <div class="up-grid">
+      <label class="drop" id="drop" for="file-in">
+        <span class="drop-t">Drop .xlsx files here or choose files</span>
+        <span class="drop-s">Pick the scorecard and KPI sheets together. A baseline file is optional.</span>
+        <input type="file" id="file-in" accept=".xlsx" multiple>
+      </label>
+      <div class="up-side">
+        <p><strong>Files stay in your browser.</strong> Nothing is sent anywhere.</p>
+        <p>The page checks the sheets first. If anything is wrong it tells you where, and the data now showing stays.</p>
+        <p class="try">Try it with the next month:
+          <a href="data/scorecard-2026-12.xlsx" download data-track="sample_scorecard">scorecard-2026-12.xlsx</a>,
+          <a href="data/kpis-2026-12.xlsx" download data-track="sample_kpis">kpis-2026-12.xlsx</a>
+          (<a href="data/baseline.xlsx" download data-track="sample_baseline">baseline.xlsx</a> is the third sheet).</p>
+        <p><button type="button" class="btn small" id="b-reset">Reload the November sample</button></p>
+      </div>
+    </div>
+    <div id="msg" class="msg" tabindex="-1" role="status"></div>
+  </section>
+
+  <div class="layout">
+    <nav class="rail" aria-label="Branches">
+      <div class="tabs" role="tablist" aria-orientation="vertical" id="tabs"></div>
+    </nav>
+    <section class="panel" id="panel" role="tabpanel" tabindex="-1" aria-live="off"></section>
+  </div>
+
+  <details class="pbook" id="pbook">
+    <summary>Playbook used on this page (assumed)</summary>
+    <div class="scroll"><table id="pb-table"><thead><tr><th scope="col">Metric</th><th scope="col">Sheet column</th><th scope="col">Amber when worse than baseline by</th><th scope="col">Red when worse by</th><th scope="col">Action when red</th></tr></thead><tbody></tbody></table></div>
+    <p class="fine">Read from data/playbook.json. Change a threshold or an action there and the page and the PDFs follow.</p>
+  </details>
+</main>
+<script defer src="xlsx.js?v=1"></script>
+<script defer src="model.js?v=1"></script>
+<script defer src="pdf.js?v=1"></script>
+<script defer src="app.js?v=1"></script>
+</body>
+</html>
