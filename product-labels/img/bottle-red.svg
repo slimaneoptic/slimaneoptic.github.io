@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 560" width="240" height="560">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#2a0c14"/><stop offset=".35" stop-color="#4a1a26"/><stop offset="1" stop-color="#2a0c14"/></linearGradient></defs>
+<ellipse cx="120" cy="548" rx="70" ry="7" fill="#000" opacity=".12"/>
+<path d="M106 26h28v118c0 32 42 44 42 96v290a14 14 0 0 1-14 14H78a14 14 0 0 1-14-14V240c0-52 42-64 42-96z" fill="url(#g)"/>
+<rect x="102" y="6" width="36" height="52" rx="4" fill="#5a1020"/>
+<rect x="102" y="50" width="36" height="8" fill="#000" opacity=".15"/>
+<path d="M112 60v84c0 30-26 48-34 72" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="5" stroke-linecap="round"/>
+<rect x="64" y="318" width="112" height="170" fill="#f7f1e3"/>
+<rect x="64" y="318" width="112" height="8" fill="#8a1f35"/>
+<rect x="64" y="480" width="112" height="8" fill="#8a1f35"/>
+<text x="120" y="356" text-anchor="middle" font-family="Georgia,serif" font-size="11" letter-spacing="1.5" fill="#1d2420">ALDER &amp; FINCH</text>
+<line x1="86" x2="154" y1="368" y2="368" stroke="#8a1f35" stroke-width="1.5"/>
+<text x="120" y="408" text-anchor="middle" font-family="Georgia,serif" font-size="20" font-style="italic" fill="#1d2420">Reserve Red</text>
+<text x="120" y="434" text-anchor="middle" font-family="Georgia,serif" font-size="12" letter-spacing="1.5" fill="#4a554d">OLD VINES</text>
+<text x="120" y="470" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#4a554d">750 ml</text>
+</svg>
