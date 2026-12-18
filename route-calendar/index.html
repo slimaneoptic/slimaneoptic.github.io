@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Route calendar: a 28-day pickup schedule that advances by itself</title>
+<meta name="description" content="A working sample with invented towns. A 28-day, 4-week pickup calendar that opens on the current cycle.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=1">
+<script defer src="/hit.js?v=2" data-tour></script>
+</head>
+<body>
+<header class="bar wrap"><a href="/">S'limane Chanchoul</a><span class="tag">Working sample, route calendar</span></header>
+<main class="wrap">
+  <h1>Route calendar</h1>
+  <p class="lead">Working sample with invented towns. It runs in your browser; your changes stay in this browser.</p>
+
+  <section class="cycle" aria-labelledby="cycle-title">
+    <div class="cycle-head">
+      <div>
+        <h2 id="cycle-title"></h2>
+        <p class="where" id="where"></p>
+      </div>
+      <div class="toolbar" role="group" aria-label="Change the cycle shown">
+        <button type="button" class="btn" id="b-prev">Previous cycle</button>
+        <button type="button" class="btn primary" id="b-today">Today</button>
+        <button type="button" class="btn" id="b-next">Next cycle</button>
+      </div>
+    </div>
+    <p class="hint">Click a day to add, change or remove its routes.</p>
+    <div class="grid" id="grid" role="group" aria-label="The 28 days of this cycle"></div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <div class="two">
+    <section class="card" aria-labelledby="next-h">
+      <h2 id="next-h">When is my next pickup?</h2>
+      <label for="town">Town</label>
+      <select id="town"></select>
+      <div id="next-out" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="set-h">
+      <h2 id="set-h">Settings</h2>
+      <label for="start">First cycle starts on</label>
+      <div class="row">
+        <input type="date" id="start" min="1900-01-01" max="2200-12-31">
+        <button type="button" class="btn" id="b-apply">Apply</button>
+      </div>
+      <p class="small">Every cycle is 28 days long and starts on the same weekday as this date. Any date works.</p>
+      <div class="row actions">
+        <button type="button" class="btn" id="b-print">Print this cycle</button>
+        <button type="button" class="btn" id="b-reset">Reset the sample</button>
+      </div>
+      <p class="small warn" id="store-note" hidden>This browser is blocking saving, so your changes last only until you close this page.</p>
+    </section>
+  </div>
+</main>
+
+<dialog id="editor" aria-labelledby="ed-title">
+  <form method="dialog" id="ed-form" novalidate>
+    <h2 id="ed-title"></h2>
+    <label for="ed-routes">Routes, one town per line</label>
+    <textarea id="ed-routes" rows="6" maxlength="600"></textarea>
+    <p class="small">Up to 8 routes. Leave it empty to remove all routes from this day.</p>
+    <fieldset>
+      <legend>Apply this change to</legend>
+      <label class="opt"><input type="radio" name="mode" value="all" checked> Every cycle from this one on</label>
+      <label class="opt"><input type="radio" name="mode" value="once"> Only this cycle (for a holiday, for example)</label>
+    </fieldset>
+    <p class="small err" id="ed-err" role="alert"></p>
+    <div class="row actions">
+      <button type="submit" class="btn primary" id="ed-save" value="save">Save</button>
+      <button type="button" class="btn" id="ed-cancel">Cancel</button>
+      <button type="button" class="btn" id="ed-undo" hidden>Back to the usual routes</button>
+    </div>
+  </form>
+</dialog>
+<script src="app.js?v=1"></script>
+</body>
+</html>
