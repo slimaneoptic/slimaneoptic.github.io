@@ -299,8 +299,27 @@ function railDraw(){
  const dv=RAIL.map(([f,w,h,x,href,fr,ar,up,dn],i)=>{const y=SC.rail-h/2,run=(l,t)=>{const used={};l.forEach(([k,fx,fy])=>{const x1=x+fx*w,y1=y+fy*h,big=WW[k]>2,sl=big?x1:slot(x1),m=used[sl]=(used[sl]||0)+1,x0=big?x1:sl+(m-2)*1.7,y0=t?SC.top:SC.bot,mk=/^[lL]\d$/.test(k)?`<rect class="wt" x="${f1(x1-WW[k]*.62)}" y="${f1(t?y1-11-(k[1]*1):y1+6+(k[1]*1))}" width="${f1(WW[k]*1.24)}" height="4.2" rx=".5"/>`:'';ws+=wire(k,x0,y0,x1,y1,WW[k],mk).replace('<g ',`<g style="--d:${(i*70+(m%4)*25)}ms" `)})};
   run(up,1);run(dn,0);
   return `<a class="dv" href="#${href}" style="--x:${x};--y:${y};--w:${w};--h:${h};--i:${i}"><img src="p/r/${f}.webp" alt="" ><span>${esc(st.lang==='ar'?ar:fr)}</span></a>`}).join('');
- $('#rail').innerHTML=`<div class="sc" dir="ltr"><i class="du"></i><i class="din"></i><i class="dd"></i>${dv}<svg class="wr" viewBox="0 0 ${SC.w} ${SC.h}" aria-hidden="true">${ws}</svg></div>`;
+ const sc=`<div class="sc" dir="ltr"><i class="du"></i><i class="din"></i><i class="dd"></i>${dv}<svg class="wr" viewBox="0 0 ${SC.w} ${SC.h}" aria-hidden="true">${ws}</svg></div>`;
+ railGo(sc);
 }
+/* narrow screens: the cabinet drifts slowly and joins up with a second copy of itself (840 = whole number of duct and rail slots).
+   A finger, a wheel or the keyboard takes over at once; it leaves again after a rest. It stands still out of sight and with reduced motion. */
+const narrow=matchMedia('(max-width:1000px)'),calm=matchMedia('(prefers-reduced-motion:reduce)'),LOOP=840,PACE=22;
+let drift=null,rest=0,railOn=true;
+function railGo(sc){
+ const R=$('#rail');drift?.cancel();drift=null;clearTimeout(rest);R.dir='ltr';R.scrollLeft=0;
+ if(!narrow.matches||calm.matches||!R.animate){R.innerHTML=sc;if(st.lang==='ar')R.scrollLeft=R.scrollWidth;return}
+ R.innerHTML=`<div class="tk">${sc}${sc.replace('class="sc"','class="sc" aria-hidden="true"').replace(/<a class="dv"/g,'<a class="dv" tabindex="-1"')}</div>`;
+ const w=R.querySelector('.sc').getBoundingClientRect().width/SC.w*LOOP;if(!w)return;
+ drift=R.firstChild.animate([{transform:'translateX(0)'},{transform:`translateX(${-w}px)`}],{duration:w/PACE*1e3,iterations:Infinity,direction:st.lang==='ar'?'reverse':'normal'});
+ drift.w=w;if(!railOn)drift.pause();
+}
+/* from drifting to a plain strip under the finger, and back, without a jump */
+function railHold(){clearTimeout(rest);const R=$('#rail');if(!drift||drift.held)return;const T=drift.w/PACE*1e3,k=(+drift.currentTime||0)%T/T;drift.held=true;drift.pause();const x=(st.lang==='ar'?1-k:k)*drift.w;drift.effect.updateTiming({delay:1e9});R.scrollLeft=x}
+function railFree(){clearTimeout(rest);rest=setTimeout(()=>{const R=$('#rail');if(!drift?.held||R.contains(document.activeElement)&&document.activeElement.matches(':focus-visible'))return;const T=drift.w/PACE*1e3,k=R.scrollLeft%drift.w/drift.w;drift.effect.updateTiming({delay:0});drift.currentTime=(st.lang==='ar'?1-k:k)*T;R.scrollLeft=0;drift.held=false;if(railOn)drift.play()},3500)}
+{const R=$('#rail');['touchstart','pointerdown','wheel','focusin'].forEach(v=>R.addEventListener(v,railHold,{passive:true}));['touchend','touchcancel','pointerup','wheel','scroll','focusout'].forEach(v=>R.addEventListener(v,()=>drift?.held&&railFree(),{passive:true}));
+ if(window.IntersectionObserver)new IntersectionObserver(l=>{railOn=l[l.length-1].isIntersecting;if(drift&&!drift.held)railOn?drift.play():drift.pause()}).observe(R);
+ let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;if(st.view==='home')railDraw();else R.innerHTML=''}});calm.addEventListener?.('change',()=>{if(st.view==='home')railDraw()})}
 function homeV(){
  if(!$('#rail').firstChild)railDraw();motV();
  $('#toprow').innerHTML=TOP.map(i=>PM[i]).filter(Boolean).map(card).join('');

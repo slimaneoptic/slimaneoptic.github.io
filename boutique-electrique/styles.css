@@ -365,7 +365,6 @@ h1:focus{outline:none}
  .res{max-height:62dvh;overflow:auto}.it{gap:11px;padding:8px 12px}.rn b{white-space:normal}.rpx .st{display:none}.sft{flex-wrap:wrap}
  .more,.brl,.crumb a{padding-block:11px;margin-block:-11px}.cts a{padding:10px 0}.cts{gap:12px}
  .hh{grid-template-columns:1fr;gap:12px;padding:30px 0 26px}.hero p{font-size:16px}.hero .ra{margin-top:16px;gap:10px}.hero .btn{padding:10px 12px;font-size:15px}
- .rail{--mm:1.14px;--out:0px;overflow-x:auto}
  .fin .wrap:first-child,.pmain,.pmore,.clay,.two,.two.eqc,[data-ap=imp]{grid-template-columns:minmax(0,1fr)}
  .mh{margin-bottom:22px}.mplate{padding:28px 22px}.mcells>*{padding:5px 9px 8px}.mcells b,.mcells input{font-size:26px}
  .grid.home{display:grid;grid-auto-flow:column;grid-auto-columns:min(240px,66vw);grid-template-columns:none;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scroll-snap-type:x mandatory;scroll-padding-inline:16px;gap:10px;scrollbar-width:none;border:0;background:none;border-radius:0}.grid.home .pc:nth-child(n){display:flex;scroll-snap-align:start;background:var(--bg);border-radius:10px;box-shadow:none;padding:14px 16px 16px}.grid.home .pf{flex-wrap:wrap}.grid.home .add{flex:1;justify-content:center}
@@ -427,6 +426,8 @@ h1:focus{outline:none}
 /* ---------- phone: one thumb, one column. The answer (price, reference, total) is on the first screen and the action stays at the bottom ---------- */
 html{-webkit-tap-highlight-color:transparent}
 @media(hover:none){.btn:active,.add:active,.chip:active,.subs :active,.tabs a:active,.qc a:active{opacity:.72}.pc:hover>.well :is(img,svg.art),.fam:hover .well img{transform:none}}
+/* the cabinet keeps a scale where every label has its own place, and slides sideways when the screen is narrower */
+@media(max-width:1000px){.rail{--mm:max(1.12px,calc(100vw/844));--out:0px;overflow-x:auto}.dv span{padding:4px 7px 5px}html[lang=ar] .dv span{font-size:12.500px;padding-inline:5px}.tk{display:flex;width:max-content;will-change:transform}.tk .sc{flex:none;margin:0}.tk .sc+.sc{margin-left:calc(-4*var(--mm))}.tk .sc>i{clip-path:inset(-20px 0)}}
 /* small tablets and phones held sideways: the families stay in the menu */
 @media(min-width:821px) and (max-width:1000px){#navcats,.at .tfa,.at th:nth-child(4){display:none}.at.imp th:nth-child(4){display:table-cell}}
 @media(max-width:820px){
@@ -483,7 +484,7 @@ html{-webkit-tap-highlight-color:transparent}
  /* home: ways in first */
  [data-view=home]:not([hidden]){display:flex;flex-direction:column}[data-view=home]>.band:has(#famgrid){order:1}[data-view=home]>.band:has(#toprow){order:2}[data-view=home]>.mo{order:3}[data-view=home]>.rp{order:4}[data-view=home]>.shop{order:5}[data-view=home]>.fin{order:6}
  [data-view=home]>*{min-width:0;width:100%}
- .hero h1{font-size:33px}html[lang=ar] .hero h1{font-size:30px}.hh{padding:22px 0 20px;gap:10px}.rail{--mm:.96px}
+ .hero h1{font-size:33px}html[lang=ar] .hero h1{font-size:30px}.hh{padding:22px 0 20px;gap:10px}
  .shl{padding:32px 0 18px}.shl p{font-size:16px;margin-top:10px}.shr a{min-height:54px;font-size:16px;gap:12px}.shr .i{width:24px;height:24px}.shr{padding-bottom:20px}
  .brs{margin-top:24px;padding-top:18px}#brandgrid{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;gap:0 20px;scrollbar-width:none}#brandgrid::-webkit-scrollbar{display:none}#brandgrid a{flex:none}
  .rpr[data-rpr=h]{display:none}[data-v=home] .rpe [aria-pressed=true]{background:none;border-color:rgba(255,255,255,.32)}.rcard>.ra>*{flex:1 1 auto;justify-content:center}
@@ -510,3 +511,4 @@ html{-webkit-tap-highlight-color:transparent}
 /* a phone held sideways: the header scrolls away */
 @media(max-height:480px) and (orientation:landscape){.top{position:relative;top:0}.tb{top:0}.tabs a{height:50px;grid-auto-flow:column;gap:8px}.mbar{bottom:calc(58px + env(safe-area-inset-bottom))}}
 @media(max-width:368px){.fbtn .i{display:none}.tb .seg button{padding:0 7px}.buy .stepper button{width:34px}.buy .stepper input{width:34px}.buy .btn.big{min-width:0;padding:4px 6px;font-size:15px;gap:0 7px}}
+@media(max-width:340px){.mtab tr td{font-size:12.500px;letter-spacing:-.01em}#grid .pc{grid-template-columns:76px minmax(0,1fr);gap:10px}#grid .add{padding:0 9px}}
