@@ -79,7 +79,7 @@ td.num { font-variant-numeric: tabular-nums; }
 
   <h2>Path to edge hardware</h2>
   <ul>
-    <li>Jetson Orin: both models exported to TensorRT (FP16, then INT8), video decoded on the GPU.</li>
+    <li>Jetson Orin (plan, not run yet): export both models to TensorRT (FP16, then INT8) and decode the video on the GPU.</li>
     <li>Raspberry Pi 5: too slow for both models alone, so it needs a Hailo accelerator.</li>
     <li>Lanes change slowly, so they can run every second frame to free time for detection.</li>
   </ul>
