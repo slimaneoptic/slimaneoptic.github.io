@@ -25,15 +25,15 @@ const stState=(s0,q)=>s0==='r'?(q>0?'r':'o'):q<=0?'o':q<=2?'l':'s';
 function subOf(p){const n=strip(p.name),a=p.art;switch(p.cat){
  case'variateurs':return/mono/.test(n)?'mono':'tri';
  case'automates':return a==='hmi'||/ecran|ihm|pupitre/.test(n)?'ihm':p.s0==='r'?'recond':a==='io'||/^module/.test(n)?'es':/s7-1200/.test(n)?'s71200':'autres';
- case'capteurs':return a==='encoder'||/codeur/.test(n)?'cod':a==='photo'||a==='fibre'||/photo|fibre/.test(n)?'photo':/ultrason/.test(n)?'us':/capacitif/.test(n)?'cap':'ind';
+ case'capteurs':return a==='encoder'||/codeur/.test(n)?'cod':a==='photo'||a==='fibre'||/photo|fibre/.test(n)?'photo':/ultrason/.test(n)?'us':a==='float'||/niveau|flotteur/.test(n)?'niv':/capacitif/.test(n)?'cap':'ind';
  case'temperature':return a==='probe'||/sonde|thermocouple/.test(n)?'sonde':/convertisseur/.test(n)?'conv':/resistance|cable/.test(n)?'chauffe':'reg';
  case'protection':return/relais thermique/.test(n)?'therm':/contacteur/.test(n)?'cont':/disjoncteur moteur/.test(n)?'gv':/sectionneur/.test(n)?'sect':/disjoncteur/.test(n)?'disj':/statique/.test(n)?'ssr':'alim';
  case'relais':return a==='reg'||/compteur|tachymetre/.test(n)?'cpt':/securite/.test(n)?'secu':'ctrl';
  case'commande':return/arret d urgence/.test(n)?'au':/commutateur/.test(n)?'com':/position|fin de course/.test(n)?'fdc':'bp';
  case'motion':return/variateur/.test(n)?'sd':'sm';
- default:return/m12|m8/.test(n)?'m12':'sig'}}
+ default:return a==='joint'||/jonction/.test(n)?'jonc':/m12|m8/.test(n)?'m12':'sig'}}
 /* drawing for a product added by hand: guess from its sub-family */
-const ARTSUB={ihm:'hmi',es:'io',cod:'encoder',photo:'photo',sonde:'probe',conv:'relay',chauffe:'heater',therm:'thermal',cont:'contactor',gv:'gv2',disj:'mcb',sect:'rot',ssr:'ssr',alim:'psu',bp:'pb',au:'estop',com:'sel',fdc:'limit',sm:'servo',sd:'drive',sig:'cable',m12:'cable'};
+const ARTSUB={ihm:'hmi',es:'io',cod:'encoder',photo:'photo',sonde:'probe',conv:'relay',chauffe:'heater',therm:'thermal',cont:'contactor',gv:'gv2',disj:'mcb',sect:'rot',ssr:'ssr',alim:'psu',bp:'pb',au:'estop',com:'sel',fdc:'limit',sm:'servo',sd:'drive',sig:'cable',m12:'cable',jonc:'joint',niv:'float'};
 const arName=n=>{let x=n;for(const[r,v]of NAR)if(r.test(n)){x=n.replace(r,v);break}for(const[r,v]of NAT)x=x.replace(r,v);return x};
 
 /* Spelling-proof words: the consonants, the same for "kontakteur", "contacteur" and "كونطاكتور". */
